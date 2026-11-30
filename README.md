@@ -58,7 +58,7 @@ Copy the ZIP and test data to a Windows 11 x64 machine without Python. Extract t
 
 ## Tests
 
-GitHub Actions checks every pull request. `python scripts/ci_web.py` installs the web app's locked dependencies with Python 3.15 and checks that every module loads. `python scripts/ci_quality.py` runs the desktop tests; Mac and Windows desktop builds are checked as well. One desktop test uses the real reference workbook and runs only when `MIR_CLEANUP_REAL_WORKBOOK` points to it.
+GitHub Actions checks every pull request. `python scripts/ci_web.py` installs the web app's locked dependencies with Python 3.15 and checks that every module loads. `python scripts/ci_quality.py` runs the desktop tests on Linux, macOS and Windows. The desktop apps are not packaged automatically; build them by hand as described above. One desktop test uses the real reference workbook and runs only when `MIR_CLEANUP_REAL_WORKBOOK` points to it.
 
 ## Release tags
 
