@@ -1,4 +1,4 @@
-# Release build versions; Python 3.12, macOS Apple Silicon
+# Release build versions for Python 3.12 (macOS Apple Silicon and Windows 11 x64)
 numpy==2.1.0
 pandas==2.2.3
 scipy==1.17.1

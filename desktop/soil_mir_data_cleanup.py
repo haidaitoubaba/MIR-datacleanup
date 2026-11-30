@@ -415,7 +415,7 @@ def analyse(source_path: Path, output: Path, properties: list[str] | str | None 
         metadata = metadata_for_properties(mod.load_property_metadata(base, book), properties)
     previous_audit = pd.DataFrame(); previous_payload = None; iteration = 1
     if prior:
-        manifest = json.loads((prior / 'manifest.json').read_text())
+        manifest = json.loads((prior / 'manifest.json').read_text(encoding='utf-8'))
         if manifest['source_sha256'] != fingerprint(source_path) or manifest['properties'] != properties:
             raise ValueError('Prior pass source/properties do not match.')
         iteration = manifest['pass'] + 1
@@ -424,7 +424,7 @@ def analyse(source_path: Path, output: Path, properties: list[str] | str | None 
         if not (prior / 'confirmed_audit.csv').exists():
             raise ValueError('Apply the prior review before starting another pass.')
         previous_audit = pd.read_csv(prior / 'confirmed_audit.csv')
-        previous_payload = json.loads((prior / 'pca_data.json').read_text())
+        previous_payload = json.loads((prior / 'pca_data.json').read_text(encoding='utf-8'))
     # Validate metadata before creating outputs or loading the spectral library.
     for prop in properties:
         cfg = mod.build_property_config(base, prop, metadata)
@@ -489,7 +489,7 @@ def analyse(source_path: Path, output: Path, properties: list[str] | str | None 
 def apply_review(review_dir: Path, destination: Path, historical_replay: bool = False,
                  concentration_limit: str | None = None) -> None:
     limit = concentration_limit_setting(concentration_limit)
-    manifest = json.loads((review_dir / 'manifest.json').read_text())
+    manifest = json.loads((review_dir / 'manifest.json').read_text(encoding='utf-8'))
     source_path = Path(manifest['source'])
     if fingerprint(source_path) != manifest['source_sha256']:
         raise ValueError('Source workbook changed since analysis; analyse again.')
@@ -521,7 +521,7 @@ def apply_review(review_dir: Path, destination: Path, historical_replay: bool = 
     book.save(destination)
     audit.to_csv(review_dir / 'confirmed_audit.csv', index=False)
     historical_comparison(source, manifest['properties'], excluded).to_csv(review_dir / 'historical_comparison.csv', index=False)
-    payload = json.loads((review_dir / 'pca_baseline.json').read_text())
+    payload = json.loads((review_dir / 'pca_baseline.json').read_text(encoding='utf-8'))
     for prop, data in payload.items():
         for row in data['records']:
             row['excluded'] = row['file'] in excluded[prop]
@@ -548,12 +548,12 @@ def configure_modelling(cfg: dict) -> dict:
         raise ValueError('Set exactly one cleanup_workbook or cleanup_review_dir.')
     if workbook:
         path = Path(workbook)
-        provenance = json.loads(path.with_suffix('.cleanup.json').read_text())
+        provenance = json.loads(path.with_suffix('.cleanup.json').read_text(encoding='utf-8'))
         if fingerprint(path) != provenance['cleaned_sha256']:
             raise ValueError('Cleaned workbook no longer matches its provenance.')
         cfg['reference_excel'] = str(path)
     else:
-        provenance = json.loads((Path(review_dir) / 'manifest.json').read_text())
+        provenance = json.loads((Path(review_dir) / 'manifest.json').read_text(encoding='utf-8'))
         if fingerprint(provenance['source']) != provenance['source_sha256']:
             raise ValueError('Review source changed.')
         cfg['reference_excel'] = provenance['source']
@@ -604,7 +604,7 @@ def main() -> None:
     args = parser.parse_args(sys.argv[1:] or ['analyse'])
     with threadpool_limits(limits=1):
         if args.command == 'analyse':
-            analyse(args.source, args.output, 'all' if args.all_properties else args.properties, json.loads(args.bounds.read_text()) if args.bounds else None, args.prior)
+            analyse(args.source, args.output, 'all' if args.all_properties else args.properties, json.loads(args.bounds.read_text(encoding='utf-8')) if args.bounds else None, args.prior)
         else:
             apply_review(args.review_dir, args.output, args.historical_replay, args.concentration_limit)
 

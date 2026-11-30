@@ -1,10 +1,36 @@
-# MIR Cleanup for Mac — version 1.4.0
+# MIR Cleanup for Windows — 1.4.0
 
-Open **MIR Cleanup 1.4.0.app** if you have a packaged build. This release is for Apple Silicon Macs (arm64). Keep the app bundle intact; it includes Python and its dependencies. You can copy the app to another folder on your Mac. This build targets the architecture of the development Mac; Windows packaging is not included.
+For Windows 11 on 64-bit Intel/AMD computers.
+
+## Open the app
+
+1. Extract the entire ZIP to a local folder, such as Documents\MIR Cleanup.
+2. Open the MIR Cleanup folder and double-click **MIR Cleanup.exe**.
+3. Keep the `_internal` folder beside the executable. Do not launch from inside the ZIP.
+
+The executable uses the MIR cleanup image as its app icon. Windows may cache an older icon briefly; refreshing the folder or restarting Explorer updates the display.
+
+Python and all runtime dependencies are bundled. No Python installation or administrator access is needed for normal operation. Internet access is not needed for calculations or the offline PCA viewer. Excel is needed only if you want to open and edit exported workbooks in Excel; the app itself reads and writes workbooks without Excel.
+
+For the supplied test dataset, select `data/reference/reference_value_ZL_trt.xlsx` and `data/spectra/Complete`. Keep test sessions and exports in a separate writable folder. These test inputs are not included in the distribution ZIP.
+
+## Supplied test workbook
+
+For this Windows release, testing uses **202_STC and 202_STN**. The supplied workbook has 27 property sheets. An initial input check also found that the existing validation rejects `202_POM-C`, `202_POM-N`, `213_SIC`, and `Combined_SIC`; selecting all sheets together therefore prevents session creation. The original data has not been changed.
+
+The two POM sheets have missing filenames/groups in Excel rows 746–748 and also contain inconsistent sample values. The two SIC sheets contain inconsistent values for sample `213-12AB`. Resolve these in your source-data workflow before selecting those sheets.
+
+## Moving a saved session from Mac
+
+Copy the whole session folder, including session.json and every .npz file, to Windows. Open that session. Use **Locate original workbook** to select an identical copy of its original workbook before exporting. Prepared spectra travel with the session, so the original spectra directory is not needed when resuming. Undo history does not survive app restarts.
+
+## Troubleshooting
+
+If startup fails, check `%TEMP%\mir-cleanup-runtime.log` and `%TEMP%\mir-cleanup-startup-error.log`. Include these logs when requesting help. If saving or exporting fails, use a writable local folder and close files held open by other applications. This build is unsigned; organizational Windows policies may require IT approval.
 
 ## Workbench and appearance
 
-Choose **Light**, **Night** or **System** from **Appearance**. System follows macOS and the app remembers your choice. The property list is on the left, review stages and plots are in the center, and the **Selection** panel shows affected samples and spectra. Expand **Model details** for model diagnostics. **Session**, **Plot tools** and **Review tools** group related commands.
+Choose **Light**, **Night** or **System** from **Appearance**. System follows Windows and the app remembers your choice. The property list is on the left, review stages and plots are in the center, and the **Selection** panel shows affected samples and spectra. Expand **Model details** for model diagnostics. **Session**, **Plot tools** and **Review tools** group related commands.
 
 ## Automatic cleanup
 
@@ -15,7 +41,7 @@ The progress dialog can request a stop after the current property. The result su
 ## Start and review
 
 1. Click **New session** on the welcome screen or in the **Session** menu. Choose your original reference workbook, OPUS spectra folder, and a parent folder for saved sessions.
-2. Use **Browse** to select the input file/folders; macOS may ask for access to the selected location. Click **Read properties from workbook**, select the properties, then click **Create session**. The app creates a dated session folder. Invalid input records must be corrected in the source workflow before starting; the app does not repair them.
+2. Use **Browse** to select the input file/folders; choose input locations you can read and a session folder you can write to. Click **Read properties from workbook**, select the properties, then click **Create session**. The app creates a dated session folder. Invalid input records must be corrected in the source workflow before starting; the app does not repair them.
 3. Review **PCA**. Change X/Y components, colour and visible records. Click points or select table rows; rectangle and lasso modes are also available. Selection alone does not remove data.
 4. Optionally choose a reason, choose the spectrum/sample unit, then click **Review exclusion…**. Check the expanded filenames in the confirmation dialog. Exclusions belong to the selected property only.
 5. Click **Refit PCA** after PCA exclusions. The updated fit changes coordinates and explained variance. Up to three PCA fits are available per session. **Finish PCA review / split** creates A/B assignments only after the current fit is reviewed. With no exclusions, proceed directly.
@@ -28,7 +54,7 @@ The progress dialog can request a stop after the current property. The result su
 - Use the **Plot** and **Data sheet** tabs to switch between views. Selection stays linked between them. **Full dataset (A + B)** shows all original records for the selected property, their half, retained/excluded status, decision details and available calibration predictions. It includes PCA exclusions as unassigned records; use its search box and sortable headings to inspect the full dataset. Make decisions in the original PCA/A/B stage.
 - Click a column heading to sort; click again to reverse. Double-click a heading to filter, or right-click a heading for **Sort ascending**, **Sort descending**, or **Filter: contains…**. Filters are case-insensitive and combine across columns. Active headings show ▾. Filters apply to both the table and plot; hidden records are deselected. Use **Clear filters** to show all records again.
 - Click a selected point again to deselect it. **Clear selection** is available in both tabs. Escape while the plot has keyboard focus, or clicking empty plot space in Click points mode, also clears selection.
-- Use the small arrow beside the **magnifier** to choose **Zoom in — drag rectangle** or **Zoom out — drag rectangle**. Then drag with the left mouse button or trackpad on the plot. The main magnifier button toggles zoom mode; its tooltip shows the selected direction. Home resets the view and Back returns to the previous zoom. Zoom mode temporarily pauses point-selection tools.
+- Use the small arrow beside the **magnifier** to choose **Zoom in — drag rectangle** or **Zoom out — drag rectangle**. Then drag with the left mouse button or touchpad on the plot. The main magnifier button toggles zoom mode; its tooltip shows the selected direction. Home resets the view and Back returns to the previous zoom. Zoom mode temporarily pauses point-selection tools.
 - Rectangle and lasso selections toggle the points enclosed: new points are added, previously selected points are removed, and other selected points remain. Selection changes preserve zoom.
 - Status and treatment colours have legends; Reference value colouring has a labelled colour bar. Selected points have contrasting outlines in both Light and Night modes.
 - Reasons and comments are optional. Calibration A/B exclusions can use spectrum or sample units. An enabled concentration limit counts unique affected samples, including partial-replicate exclusions and blank reasons.
@@ -69,15 +95,3 @@ The plot defaults to the modelled scale. Select **Original units** to view back-
 The candidate statistic is a Python approximation, `|studentised residual| > 2.5`, with leverage reported separately. It is not OPUS F Value/F Prob. Raw-spectrum overlays, iterative same-half calibration refits and final LOGO/Monte Carlo model execution are outside this release.
 
 Use the cleaned workbook with the existing `_with_cleanup.py` modelling copies and keep the adjacent `.cleanup.json` file. Model results describe performance on the precleaned dataset.
-
-## Developer build
-
-The `Source` folder includes the app source, build specification, tests, and copies of the shared cleanup backend, spectral backend and HTML template. These copies make the package source independent of the neighbouring command-line files. They are snapshots of this release.
-
-To rebuild, install `Source/requirements-build.txt` in a Python 3.12 environment, then run from this package folder:
-
-```sh
-python -m PyInstaller --noconfirm --distpath Build/dist --workpath Build/work "Source/MIR Cleanup.spec"
-```
-
-The rebuilt application is written to `Build/dist/MIR Cleanup.app`. The supplied app already contains its runtime and needs no Python installation. SciPy is collected as source to avoid the verified Python 3.12 packaging issue; plotting utilities are initialized before Qt.

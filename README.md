@@ -1,17 +1,65 @@
-# MIR Cleanup for Mac — version 1.4.0
+# MIR Cleanup
 
-MIR Cleanup supports review and cleanup of mid-infrared spectra and reference data before modelling.
+MIR Cleanup supports review and cleanup of mid-infrared (MIR) spectra and reference data before modelling. Open a reference Excel workbook and its OPUS spectra, review PCA and the two calibration halves, run automatic cleanup on selected properties, and export the cleaned workbook with a record of every decision. Your input data and saved sessions stay separate from the application.
 
-Version 1.4.0 reorganizes the review workbench and adds Light, Night and System appearance modes. It retains the original blue MIR icon and the existing calculations, session format and export workflow.
+This repository holds all three editions. The Mac and Windows apps are built from the same source code and share one version number.
 
-Version 1.3.0 adds automatic A/B candidate cleanup for eligible properties in a separate session copy, with sample-level exclusions, progress, recovery, and an export readiness summary. Existing manual workflows remain available. Version 1.2.3 avoids a macOS crash associated with the wait cursor during plot redraws, such as when changing properties. Version 1.2.2 removes the application-wide wait cursor, which was implicated in a macOS crash when starting a background task. The Working status remains visible during processing. Version 1.2.1 fixed Excel worksheet export compatibility.
+| Edition | Latest version | Download |
+| --- | --- | --- |
+| Mac app (Apple Silicon) | 1.4.0 | [Releases](https://github.com/haidaitoubaba/MIR-datacleanup/releases) |
+| Windows app (Windows 11 x64) | 1.4.0 | [Windows 1.4.0 release](https://github.com/haidaitoubaba/MIR-datacleanup-windows/releases/tag/v1.4.0) |
+| Web app (runs in your browser on a Mac) | 1.0.1 | [Web 1.0.1 release](https://github.com/haidaitoubaba/MIR-datacleanup-web/releases/tag/v1.0.1) |
 
-This repository contains the source code and build instructions. Download the Apple Silicon app from [GitHub Releases](https://github.com/haidaitoubaba/MIR-datacleanup-mac/releases). The build targets Apple Silicon Macs and requires Python 3.12 and the dependencies listed in `Source/requirements-build.txt`.
+Releases published before the editions were combined stay on their original pages. New releases for every edition are published here.
 
-To build from the repository root:
+## How to use it
+
+- Mac: see the [Mac app guide](docs/MAC_APP_GUIDE.md) and the [workflow diagram](docs/MIR_CLEANUP_WORKFLOW.md).
+- Windows: see the [Windows app guide](windows/WINDOWS_APP_GUIDE.md) and the [release notes](windows/RELEASE_NOTES.md).
+- Web: see the [web app instructions](web/README.md).
+
+## Repository layout
+
+- `desktop/`: source code, tests and build specifications shared by the Mac and Windows apps.
+- `windows/`: Windows build and packaging scripts, the Windows guide and the verification records.
+- `docs/`: the Mac guide and the workflow diagram.
+- `web/`: the web app.
+
+## Build the Mac app
+
+Use Python 3.12 on an Apple Silicon Mac. From the repository root:
 
 ```sh
-python -m PyInstaller --noconfirm --distpath Build/dist --workpath Build/work "Source/MIR Cleanup.spec"
+python -m pip install -r desktop/requirements-build.txt
+python -m PyInstaller --noconfirm --distpath Build/dist --workpath Build/work "desktop/MIR Cleanup.spec"
 ```
 
-The resulting application is `Build/dist/MIR Cleanup.app`. See [MAC_APP_GUIDE.md](MAC_APP_GUIDE.md) for the review workflow and [MIR_CLEANUP_WORKFLOW.md](MIR_CLEANUP_WORKFLOW.md) for a workflow diagram. Your input data and saved sessions are separate from the application.
+The application is written to `Build/dist/MIR Cleanup.app`.
+
+## Build the Windows app
+
+Run `windows/build-windows.ps1` in PowerShell with Python 3.12 x64 available through `py`, or pass `-Python 'C:\path\to\python.exe'`. The script creates its own environment, installs the Windows dependency lock, runs the tests and writes the app to `windows/Portable/MIR Cleanup`. It stops if any step fails. The test log is saved at `windows/Build/regression-tests.log`.
+
+### Verify a packaged Windows build
+
+From PowerShell in the `windows` folder, use absolute paths and a **new** output directory:
+
+```powershell
+& '.\Portable\MIR Cleanup\MIR Cleanup.exe' --verify-windows --data 'C:\path\to\test-data' --verification-output "$PWD\Build\verification"
+```
+
+The command tests manual and automatic cleanup on `202_STC` and `202_STN` by default. Use `--properties` followed by exact sheet names or `--properties all` to check a different set. `verification.json` records invalid sheets, progress, the executable checksum and the final result. Inputs are hashed before and after the run. The generated exports are test data.
+
+To reproduce a source baseline, run `Build/venv/Scripts/python.exe ../desktop/mir_cleanup_app.py` with the same verification flags and a different output directory. Use `../desktop/compare_verification.py` with the source baseline session, the packaged manual session, and `Verification/numerical-parity.json` as the output. Pass `--packaged-report Build/verification/verification.json` to record the executable checksum with the comparison. Run `Build/venv/Scripts/python.exe package-windows.py` to create the release ZIP and its checksum. Packaging checks that the validation and parity reports match the executable being distributed.
+
+### Clean-machine acceptance
+
+Copy the ZIP and test data to a Windows 11 x64 machine without Python. Extract the entire ZIP. Launch the app, complete a session through PCA, A/B review and export, then reopen the saved session. Check file dialogs, the offline viewer, workbook opening, appearance and display scaling. Run packaged verification from the extracted `MIR Cleanup` folder and retain the JSON report.
+
+## Tests
+
+`python scripts/ci_quality.py` installs the pinned dependencies and runs the desktop tests and the web app checks; GitHub Actions runs the same checks and builds both desktop apps on every pull request. One test uses the real reference workbook and runs only when `MIR_CLEANUP_REAL_WORKBOOK` points to it.
+
+## Release tags
+
+Desktop releases use `vX.Y.Z` and carry both the Mac and Windows downloads. Web releases use `web-vX.Y.Z`.

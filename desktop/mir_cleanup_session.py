@@ -100,7 +100,7 @@ class Session:
     @classmethod
     def load(cls, folder):
         folder = Path(folder)
-        state = json.loads((folder / 'session.json').read_text())
+        state = json.loads((folder / 'session.json').read_text(encoding='utf-8'))
         if state.get('version') != 1:
             raise ValueError('Unsupported session version.')
         for p in state['properties'].values():

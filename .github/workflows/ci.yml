@@ -1,0 +1,78 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  quality:
+    uses: haidaitoubaba/github-ci-templates/.github/workflows/python-quality.yml@3bf9da13f44a5894aa139d1d91136dcb2eccd6f8
+    with:
+      python-version: '3.12'
+
+  mac-build:
+    name: Mac app build
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Test and build
+        run: |
+          python scripts/ci_quality.py --desktop-only
+          .ci/desktop/bin/python -m PyInstaller --noconfirm --distpath Build/dist --workpath Build/work "desktop/MIR Cleanup.spec"
+          test -x "Build/dist/MIR Cleanup.app/Contents/MacOS/MIR Cleanup"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: mir-cleanup-mac-${{ github.sha }}
+          path: Build/dist/MIR Cleanup.app
+          retention-days: 7
+          if-no-files-found: error
+
+  windows-build:
+    name: Windows app build
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        id: python
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Test and build
+        shell: pwsh
+        run: |
+          ./windows/build-windows.ps1 -Python '${{ steps.python.outputs.python-path }}'
+          if (-not (Test-Path -LiteralPath 'windows/Portable/MIR Cleanup/MIR Cleanup.exe')) { throw 'Executable missing.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: mir-cleanup-windows-${{ github.sha }}
+          path: windows/Portable/MIR Cleanup
+          retention-days: 7
+          if-no-files-found: error
+
+  gate:
+    name: Required checks
+    needs: [quality, mac-build, windows-build]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every check to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: for r in $RESULTS; do test "$r" = success; done
