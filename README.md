@@ -2,28 +2,28 @@
 
 MIR Cleanup supports review and cleanup of mid-infrared (MIR) spectra and reference data before modelling. Open a reference Excel workbook and its OPUS spectra, review PCA and the two calibration halves, run automatic cleanup on selected properties, and export the cleaned workbook with a record of every decision. Your input data and saved sessions stay separate from the application.
 
-This repository holds all three editions. The Mac and Windows apps are built from the same source code and share one version number.
+The web app is the current version of MIR Cleanup. It runs on your Mac and opens in your browser, and it can open sessions saved by the earlier desktop apps.
 
-| Edition | Latest version | Download |
+| Edition | Version | Download |
 | --- | --- | --- |
-| Mac app (Apple Silicon) | 1.4.0 | [Releases](https://github.com/haidaitoubaba/MIR-datacleanup/releases) |
-| Windows app (Windows 11 x64) | 1.4.0 | [Windows 1.4.0 release](https://github.com/haidaitoubaba/MIR-datacleanup-windows/releases/tag/v1.4.0) |
-| Web app (runs in your browser on a Mac) | 1.0.1 | [Web 1.0.1 release](https://github.com/haidaitoubaba/MIR-datacleanup-web/releases/tag/v1.0.1) |
+| Web app (current) | 1.0.1 | [Web 1.0.1 release](https://github.com/haidaitoubaba/MIR-datacleanup-web/releases/tag/v1.0.1) |
+| Mac desktop app (earlier edition) | 1.4.0 | [Releases](https://github.com/haidaitoubaba/MIR-datacleanup/releases) |
+| Windows desktop app (earlier edition) | 1.4.0 | [Windows 1.4.0 release](https://github.com/haidaitoubaba/MIR-datacleanup-windows/releases/tag/v1.4.0) |
 
-Releases published before the editions were combined stay on their original pages. New releases for every edition are published here.
+Releases published before the editions were combined stay on their original pages. New releases are published here.
 
 ## How to use it
 
-- Mac: see the [Mac app guide](docs/MAC_APP_GUIDE.md) and the [workflow diagram](docs/MIR_CLEANUP_WORKFLOW.md).
-- Windows: see the [Windows app guide](windows/WINDOWS_APP_GUIDE.md) and the [release notes](windows/RELEASE_NOTES.md).
-- Web: see the [web app instructions](web/README.md).
+- Web app: follow the [web app instructions](web/README.md).
+- Mac desktop app: see the [Mac app guide](docs/MAC_APP_GUIDE.md) and the [workflow diagram](docs/MIR_CLEANUP_WORKFLOW.md).
+- Windows desktop app: see the [Windows app guide](windows/WINDOWS_APP_GUIDE.md) and the [release notes](windows/RELEASE_NOTES.md).
 
 ## Repository layout
 
-- `desktop/`: source code, tests and build specifications shared by the Mac and Windows apps.
+- `web/`: the web app.
+- `desktop/`: source code, tests and build specifications shared by the Mac and Windows desktop apps.
 - `windows/`: Windows build and packaging scripts, the Windows guide and the verification records.
 - `docs/`: the Mac guide and the workflow diagram.
-- `web/`: the web app.
 
 ## Build the Mac app
 
@@ -58,8 +58,8 @@ Copy the ZIP and test data to a Windows 11 x64 machine without Python. Extract t
 
 ## Tests
 
-`python scripts/ci_quality.py` installs the pinned dependencies and runs the desktop tests and the web app checks; GitHub Actions runs the same checks and builds both desktop apps on every pull request. One test uses the real reference workbook and runs only when `MIR_CLEANUP_REAL_WORKBOOK` points to it.
+GitHub Actions checks every pull request. `python scripts/ci_web.py` installs the web app's locked dependencies with Python 3.15 and checks that every module loads. `python scripts/ci_quality.py` runs the desktop tests; Mac and Windows desktop builds are checked as well. One desktop test uses the real reference workbook and runs only when `MIR_CLEANUP_REAL_WORKBOOK` points to it.
 
 ## Release tags
 
-Desktop releases use `vX.Y.Z` and carry both the Mac and Windows downloads. Web releases use `web-vX.Y.Z`.
+Web app releases use `web-vX.Y.Z`. Desktop releases use `vX.Y.Z` and carry both the Mac and Windows downloads.
