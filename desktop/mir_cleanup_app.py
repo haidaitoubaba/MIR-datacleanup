@@ -342,7 +342,7 @@ class Setup(W.QDialog):
         self.reader.wait();self.reader.deleteLater();self.reader=None
     def reject(self):
         if getattr(self,'reader',None):
-            W.QMessageBox.information(self,'Reading workbook','Please finish the Mac file-access prompt, if shown, and wait for the workbook read to finish.');return
+            W.QMessageBox.information(self,'Reading workbook',('Please finish the Mac file-access prompt, if shown, and wait for the workbook read to finish.' if sys.platform=='darwin' else 'Please wait for the workbook read to finish.'));return
         super().reject()
     def accept(self):
         if getattr(self,'reader',None):
@@ -1598,6 +1598,13 @@ class Window(W.QMainWindow):
 
 def main():
     app=W.QApplication(sys.argv);app.setApplicationName('MIR Cleanup');app.setOrganizationName('Soil MIR')
+    app.setApplicationVersion('1.4.0')
+    icon_path = Path(__file__).resolve().parent / 'assets' / 'mir-cleanup-icon.png'
+    if icon_path.exists():
+        app.setWindowIcon(QtGui.QIcon(str(icon_path)))
+    if '--verify-windows' in sys.argv:
+        from mir_windows_verify import run
+        sys.exit(run(app, sys.argv[1:]))
     window=Window();window.show()
     if '--open-session' in sys.argv:
         window.bind(engine.Session.load(sys.argv[sys.argv.index('--open-session')+1]))
@@ -1622,10 +1629,10 @@ def main():
                 window.grab().save(str(output/'app-calibration.png'))
                 window.stage.setCurrentText('PCA');app.processEvents();window.grab().save(str(output/'app-pca.png'))
                 session.export(output/'export')
-                (output/'verification.json').write_text(json.dumps({'passed':True,'properties':list(session.state['properties'])}))
+                (output/'verification.json').write_text(json.dumps({'passed':True,'properties':list(session.state['properties'])}), encoding='utf-8')
             window.close();return
         except Exception:
-            (output/'verification-error.txt').write_text(traceback.format_exc());raise
+            (output/'verification-error.txt').write_text(traceback.format_exc(), encoding='utf-8');raise
     sys.exit(app.exec())
 
 

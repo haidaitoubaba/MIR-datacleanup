@@ -1,6 +1,7 @@
 """Disposable staged-session and desktop regression tests."""
 import copy
 import json
+import os
 import tempfile
 import unittest
 import zipfile
@@ -131,8 +132,8 @@ class StagedTests(unittest.TestCase):
 
     def test_excel_namespaces_and_stn_export(self):
         from lxml import etree as XML
-        source=Path(__file__).resolve().parents[3]/'Python code for MIR/data/reference/reference_value_ZL_trt.xlsx'
-        if not source.exists():self.skipTest('Real workbook unavailable')
+        source=Path(os.environ.get('MIR_CLEANUP_REAL_WORKBOOK',''))
+        if not source.is_file():self.skipTest('Set MIR_CLEANUP_REAL_WORKBOOK to the reference workbook to run this test')
         f=pd.read_excel(source,sheet_name='202_STN');files=set(f['File Name'].iloc[:4])
         with tempfile.TemporaryDirectory() as temp:
             dest=Path(temp)/'clean.xlsx';e.export_workbook_exact(source,dest,{'202_STN':files})
